@@ -3,6 +3,7 @@
 #include "CModelX.h"
 #include "glut.h"
 #include <ctype.h>	//isspace関数の宣言
+
 /*
 * IsDelimiter(c)
 * cが\t \r \n スペースなどの空白文字
@@ -74,7 +75,6 @@ CModelX::CModelX()
 }
 
 void CModelX::Load(const char* file) {
-	
 	//
 	//ファイルサイズを取得する
 	//
@@ -100,8 +100,6 @@ void CModelX::Load(const char* file) {
 	//最後に\0を設定する（文字列の終端）
 	buf[size] = '\0';
 	fclose(fp);	//ファイルをクローズする
-
-	//printf(buf);
 	//文字列の最後まで繰り返し
 	while (*mpPointer != '\0') {
 		GetToken();	//単語の取得
@@ -111,17 +109,14 @@ void CModelX::Load(const char* file) {
 			GetToken();	//Frame名を取得
 			printf("%s\n", mToken); //Frame名を出力
 		}
-	}
-	while (*mpPointer != '\0') {
-		GetToken();	//単語の取得
-		//単語がFrameの場合
 		if (strcmp(mToken, "AnimationSet") == 0) {
 			printf("%s ", mToken);	//Frame出力
 			GetToken();	//Frame名を取得
 			printf("%s\n", mToken); //Frame名を出力
 		}
 	}
+
 	SAFE_DELETE_ARRAY(buf);	//確保した領域を開放する
-	
 }
+
 
