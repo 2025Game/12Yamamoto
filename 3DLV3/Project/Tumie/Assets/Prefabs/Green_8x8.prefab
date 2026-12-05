@@ -13,7 +13,9 @@ GameObject:
   - component: {fileID: 9141972769135500589}
   - component: {fileID: 5125487384514698956}
   - component: {fileID: 7482929348802516723}
-  m_Layer: 0
+  - component: {fileID: -3486096529629968783}
+  - component: {fileID: 6668569809051586385}
+  m_Layer: 3
   m_Name: Green_8x8
   m_TagString: Block
   m_Icon: {fileID: 0}
@@ -136,3 +138,36 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &-3486096529629968783
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6411773106881817434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64aa9132c6772984593d8a127361252d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  blockCollider: {fileID: 0}
+  blockLayer:
+    serializedVersion: 2
+    m_Bits: 8
+--- !u!114 &6668569809051586385
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6411773106881817434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79ab4691c0a24254eab577f6d8fbf9ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  gridManager: {fileID: 0}
+  groundCollider: {fileID: 0}
+  landingChecker: {fileID: 0}
+  moveInterval: 0.15
+  fallSpeed: 2

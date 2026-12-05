@@ -1,48 +1,111 @@
+using System.Collections;
 using UnityEngine;
 
 public class BlockSpawner : MonoBehaviour
 {
-    [Header("生成するブロック")]
-    [SerializeField] private GameObject[] blockPrefabs;
+    [Header("亀のブロック")]
+    [SerializeField] private Transform turtleAssembly;
 
-    [Header("生成位置")]
+    [Header("落下設定")]
     [SerializeField] private float spawnHeight = 10f;
+
+    [SerializeField] private float fallSpeed = 0.8f;
+
+    [SerializeField] private float waitAfterLanding = 0.5f;
+
+    private Transform[] blocks;
+    private Vector3[] targetPositions;
+    private Quaternion[] targetRotations;
 
     void Start()
     {
-        SpawnBlock();
+        StartCoroutine(DropSequence());
     }
 
-    void Update()
+    IEnumerator DropSequence()
     {
-        if (Input.GetKeyDown(KeyCode.R))
+        if (turtleAssembly == null)
         {
-            SpawnBlock();
-        }
-    }
-
-    void SpawnBlock()
-    {
-        if (blockPrefabs.Length == 0)
-        {
-            Debug.LogWarning("ブロックが登録されていません！");
-            return;
+            Debug.LogWarning("TurtleAssemblyが設定されていません！");
+            yield break;
         }
 
-        int randomIndex = Random.Range(0, blockPrefabs.Length);
+        int count = turtleAssembly.childCount;
 
-        GameObject selectedBlock = blockPrefabs[randomIndex];
+        blocks = new Transform[count];
+        targetPositions = new Vector3[count];
+        targetRotations = new Quaternion[count];
 
-        Vector3 spawnPosition = new Vector3(
-            0f,
-            spawnHeight,
-            0f
-        );
+        // 全ブロックの位置と回転を保存
+        for (int i = 0; i < count; i++)
+        {
+            blocks[i] = turtleAssembly.GetChild(i);
 
-        Instantiate(
-            selectedBlock,
-            spawnPosition,
-            Quaternion.identity
-        );
+            targetPositions[i] = blocks[i].position;
+            targetRotations[i] = blocks[i].rotation;
+
+            blocks[i].gameObject.SetActive(false);
+        }
+
+        Debug.Log("ブロック数：" + count);
+
+        // 1個ずつ順番に落下
+        for (int i = 0; i < count; i++)
+        {
+            Transform block = blocks[i];
+
+            block.gameObject.SetActive(true);
+
+            block.position =
+                targetPositions[i] + Vector3.up * spawnHeight;
+
+            block.rotation = targetRotations[i];
+
+            // Rigidbodyの設定
+            Rigidbody rb = block.GetComponent<Rigidbody>();
+
+            if (rb != null)
+            {
+                rb.isKinematic = true;
+                rb.useGravity = false;
+            }
+
+            // GridBlockControllerを取得
+            GridBlockController controller =
+                block.GetComponent<GridBlockController>();
+
+            if (controller == null)
+            {
+                Debug.LogError(
+                    block.name + " にGridBlockControllerがありません！");
+                yield break;
+            }
+
+            // 落下速度を設定
+            controller.SetFallSpeed(fallSpeed);
+
+            controller.enabled = true;
+
+            yield return null;
+
+            // 着地するまで待つ
+            while (controller.enabled && !controller.IsLanded)
+            {
+                yield return null;
+            }
+
+            if (!controller.enabled)
+            {
+                Debug.LogError(
+                    block.name + " の初期化に失敗しました！");
+                yield break;
+            }
+
+            Debug.Log(block.name + " が着地しました！");
+
+            yield return new WaitForSeconds(waitAfterLanding);
+        }
+
+        Debug.Log("亀の組み立てが完成しました！");
     }
 }
