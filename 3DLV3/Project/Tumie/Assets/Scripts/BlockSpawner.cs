@@ -6,6 +6,9 @@ public class BlockSpawner : MonoBehaviour
     [Header("亀のブロック")]
     [SerializeField] private Transform turtleAssembly;
 
+    [Header("次のブロック表示")]
+    [SerializeField] private NextBlockPreviewController previewController;
+
     [Header("落下設定")]
     [SerializeField] private float spawnHeight = 10f;
 
@@ -86,6 +89,19 @@ public class BlockSpawner : MonoBehaviour
 
             controller.enabled = true;
 
+            // 次のブロックをプレビュー表示
+            if (previewController != null)
+            {
+                if (i + 1 < count)
+                {
+                    previewController.ShowPreview(blocks[i + 1]);
+                }
+                else
+                {
+                    previewController.ClearPreview();
+                }
+            }
+
             yield return null;
 
             // 着地するまで待つ
@@ -104,6 +120,11 @@ public class BlockSpawner : MonoBehaviour
             Debug.Log(block.name + " が着地しました！");
 
             yield return new WaitForSeconds(waitAfterLanding);
+        }
+
+        if (previewController != null)
+        {
+            previewController.ClearPreview();
         }
 
         Debug.Log("亀の組み立てが完成しました！");
